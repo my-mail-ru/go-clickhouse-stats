@@ -1,0 +1,5 @@
+clickhouse:
+  native-host: localhost:9000
+  base: default
+  user: default
+  pass: testpassword

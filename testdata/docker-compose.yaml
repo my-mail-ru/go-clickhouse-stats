@@ -1,0 +1,30 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.5
+    hostname: clickhouse
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: testpassword
+    ports:
+      - 9000:9000
+    healthcheck:
+      test: ["CMD", "/bin/bash", "-c", ">/dev/tcp/127.0.0.1/9000"]
+      interval: 5s
+      timeout: 1s
+      retries: 5
+  create-tables:
+    image: clickhouse/clickhouse-server:25.5
+    command:
+      - clickhouse
+      - client
+      - --host=clickhouse
+      - --user=default
+      - --password=testpassword
+      - --queries-file
+      - /testdata/clickhouse_stats_integration_test.sql
+    volumes:
+      - ./clickhouse_stats_integration_test.sql:/testdata/clickhouse_stats_integration_test.sql:ro
+    depends_on:
+      clickhouse:
+        condition: service_healthy
